@@ -80,14 +80,10 @@ function [dataStore] = finalCompetition(Robot, maxTime, offset_x, offset_y)
     % =========================================================
     % PHASE 1 -- INITIAL LOCALIZATION (particle filter + rotation)
     % =========================================================
-    % The robot may be physically placed at ANY listed waypoint --
-    % regular OR extra-credit. Spawn PF particles across both sets so
-    % an EC start is recoverable. (Fixes the second-run failure where
-    % the robot was started at EC4 but the PF was only given the 4
-    % regular waypoints as candidates and locked onto WP1.)
-    startCandidates = [waypoints; ECwaypoints];
+    % Per competition rules the robot starts at one of the regular
+    % waypoints (NOT EC). Keep ECwaypoints out of the PF candidate set.
     [noRobotCount, dataStore] = readStoreSensorData(Robot, noRobotCount, dataStore);
-    [initPose, Sigma] = initialLocalization(Robot, dataStore, startCandidates, map, ...
+    [initPose, Sigma] = initialLocalization(Robot, dataStore, waypoints, map, ...
         beaconLoc, sensorOrigin, sensorAngles, maxRange, ...
         sigmaDepth, sigmaBeaconRange, sigmaBeaconBearing, 240, 0.60);
 
@@ -151,7 +147,7 @@ function [dataStore] = finalCompetition(Robot, maxTime, offset_x, offset_y)
                     dataStore.events{end+1} = {toc, 'relocalize'};
                     try
                         [muNew, SigmaNew, dataStore] = initialLocalization( ...
-                            Robot, dataStore, startCandidates, map, beaconLoc, ...
+                            Robot, dataStore, waypoints, map, beaconLoc, ...
                             sensorOrigin, sensorAngles, maxRange, sigmaDepth, ...
                             sigmaBeaconRange, sigmaBeaconBearing, 180, 0.5);
                         mu = muNew; Sigma = SigmaNew;
